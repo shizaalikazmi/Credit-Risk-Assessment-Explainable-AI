@@ -61,10 +61,31 @@ div.stButton > button:hover {
 # 3. LOAD SAVED MODEL
 # -----------------------------------------
 
+import os
+import tempfile
+import urllib.request
+
 @st.cache_resource
 def load_artifacts():
-    return joblib.load("credit_risk_final_model.pkl")
 
+    model_url = (
+        "https://github.com/shizaalikazmi/"
+        "Credit-Risk-Assessment-Explainable-AI/"
+        "releases/download/v1.0/"
+        "credit_risk_final_model.pkl"
+    )
+
+    model_path = os.path.join(
+        tempfile.gettempdir(),
+        "credit_risk_final_model.pkl"
+    )
+
+    if not os.path.exists(model_path):
+        with urllib.request.urlopen(model_url, timeout=180) as response:
+            with open(model_path, "wb") as file:
+                file.write(response.read())
+
+    return joblib.load(model_path)
 try:
     artifacts = load_artifacts()
     model = artifacts["model"]
